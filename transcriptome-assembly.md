@@ -12,6 +12,7 @@
 
 ### 4. remove organellar reads
 `bowtie2-build /home/yangya/lee02893/sceletium/Mesembryanthemum_crystallinum.cp.fa Mcry_cp`
+
 `bowtie2 -x Mcry_cp -1 Sceletium_nova_dedup_1.fastq -2 Sceletium_nova_dedup_2.fastq -S Sceletium_cp.sam --un-conc Sceletium_bt2_unaligned_%.fastq`
 `rm *.sam`
 
@@ -20,8 +21,11 @@
 
 ### 6. transcriptome cleanup
 identify and remove chimerically assembled transcripts, then retain the longest transcript from each assembly cluster.
+
 `blastx -db /home/yangya/lee02893/blastdb/iceplant_protein -out Sceletium_nova_blastx.tsv -query trinity_Sceletium_nova.Trinity.fasta -num_threads 20 -evalue 10 -outfmt "6 qseqid qlen sseqid slen frames pident nident length mismatch gapopen qstart qend sstart send evalue bitscore" -max_target_seqs 100`
+
 `python /home/yangya/lee02893/software/phylogenomic_dataset_construction/scripts/detect_chimera_from_blastx_modifed.py Sceletium_nova_blastx.tsv ./`
+
 `python /home/yangya/lee02893/github/genomics_tools/transcriptome_tools/get_unigenes.py ./ ./`
 
 ### 7. translation
@@ -30,6 +34,7 @@ identify and remove chimerically assembled transcripts, then retain the longest 
 `TransDecoder.Predict -t Sceletium_nova.unigenes.fasta --retain_blastp_hits Sceletium_nova.longest_orfs.blastp`
 
 ***your final transcriptome product will be the .pep and .cds files from transdecoder.***
+
 we decided with these steps for functional transcriptome analysis to retain as many putative genes. if we wanted to use these data for phylogenomic analysis, we would be more aggressive with filtering steps pre-assembly, and cleaning steps post-assembly.
 
 ## analyze data
@@ -40,13 +45,18 @@ option 1: instructions for geneious here: https://help.geneious.com/hc/en-us/art
 
 option 2: local blast, using blastn as an example:
 `makeblastdb -parse_seqids -in Sceletium_nova.unigenes.fasta.cds.fa -out Sceletium_nova.cds.blastdb -dbtype nucl`
+
 `makeblastdb -parse_seqids -in Sceletium_nova.unigenes.fasta.pep.fa -out Sceletium_nova.pep.blastdb -dbtype prot`
+
 `blastn -db blast_db -query query.fa -out out.blastn.csv -outfmt "10 qseqid sseqid pident qlen length mismatch gapopen qstart qend sstart send evalue bitscore"`
 
 option 2.5: some helper scripts for local blast (https://github.com/aaklee/genomics_tools/):
+
 `python blast_db.py -d blast_db -q query.fa -c t -s blastn`
+
 `python get_hits.py -d blast_db -r blast_results.csv -p 0 -n 5`
 
 ### 2. transcript quantification
 `salmon index -t Sceletium_nova.unigenes.fasta.cds.fa -i sceletium_nova_index`
+
 `salmon quant -i sceletium_nova_index -l A -1 home/yangya/lee02893/sceletium/data/Sceletium_nova_S25_R1_001.fastq -2 /home/yangya/lee02893/sceletium/data/Sceletium_nova_S25_R2_001.fastq --validateMappings --gcBias`
