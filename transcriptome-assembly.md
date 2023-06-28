@@ -30,7 +30,9 @@ identify and remove chimerically assembled transcripts, then retain the longest 
 
 ### 7. translation
 `TransDecoder.LongOrfs -t Sceletium_nova.unigenes.fasta`
+
 `blastp -query Sceletium_nova.unigenes.fasta -db /home/yangya/lee02893/blastdb/iceplant_protein -max_target_seqs 1 -outfmt 6 -evalue 1e-5 -num_threads 8 > Sceletium_nova.longest_orfs.blastp`
+
 `TransDecoder.Predict -t Sceletium_nova.unigenes.fasta --retain_blastp_hits Sceletium_nova.longest_orfs.blastp`
 
 ***your final transcriptome product will be the .pep and .cds files from transdecoder.***
